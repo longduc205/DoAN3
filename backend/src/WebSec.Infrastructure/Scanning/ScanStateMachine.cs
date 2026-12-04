@@ -14,6 +14,9 @@ public static class ScanStateMachine
 
     public static bool CanTransition(ScanStatus from, ScanStatus to) => Allowed.TryGetValue(from, out var next) && next.Contains(to);
 
+    /// <summary>Not terminal: waiting for or held by a worker.</summary>
+    public static readonly ScanStatus[] ActiveStatuses = [ScanStatus.Pending, ScanStatus.Queued, ScanStatus.Running, ScanStatus.Cancelling];
+
     public static bool IsTerminal(ScanStatus status) =>
         status is ScanStatus.Completed or ScanStatus.Failed or ScanStatus.Cancelled;
 

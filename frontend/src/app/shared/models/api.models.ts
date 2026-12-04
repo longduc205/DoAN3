@@ -58,6 +58,7 @@ export interface Project {
   name: string;
   description: string | null;
   ownerId: string;
+  ownerName?: string | null; // only from get-by-id
   status: ProjectStatus;
   createdDate: string;
   updatedDate: string | null;
@@ -83,6 +84,11 @@ export interface Target {
   scopeMode: ScopeMode;
   isEnabled: boolean;
   isAuthorized: boolean;
+  allowedPaths: string[];
+  excludedPaths: string[];
+  notes: string | null;
+  authorizedAt: string | null;
+  authorizedByName: string | null;
   lastScanAt: string | null;
   createdDate: string;
 }
@@ -104,6 +110,9 @@ export interface Scan {
   totalRequests: number;
   totalFindings: number;
   createdAt: string;
+  /** List endpoint only. */
+  projectName: string;
+  newFindingCount: number;
 }
 
 export interface ScanProgress {

@@ -41,7 +41,7 @@
   },
   "projects": {
     "targetTotal": "{{count}} target",
-    "runScan": "Chạy scan", "riskShort": "rủi ro", "riskAria": "Điểm rủi ro {{score}} trên 100", "activityScan": "Scan trên {{target}}: {{status}}", "archivedHint": "Lưu trữ: chỉ xem lại, không chạy scan mới.",
+    "runScan": "Chạy scan", "riskShort": "rủi ro", "riskAria": "Điểm rủi ro {{score}} trên 100", "activityScan": "trên {{target}}: {{status}}", "owner": "Owner", "archivedHint": "Lưu trữ: chỉ xem lại, không chạy scan mới.",
     "new": "Tạo project", "edit": "Sửa project", "code": "Mã", "name": "Tên", "description": "Mô tả", "empty": "Chưa có project nào. Hãy tạo project đầu tiên.",
     "subtitle": "{{count}} project", "needScope": "{{count}} target chưa xác nhận scope",
     "tabAll": "Tất cả", "tabActive": "Active", "tabArchived": "Archived",
@@ -60,14 +60,14 @@
     "createdOn": "tạo ngày {{date}}", "recentActivity": "Hoạt động gần đây", "lastScanLabel": "Scan gần nhất", "tab_overview": "Tổng quan", "tab_targets": "Targets", "tab_scans": "Scans", "deleteTitle": "Xoá project?", "deleteBody": "Project \"{{name}}\" sẽ bị xoá (xoá mềm). Lịch sử scan vẫn được giữ.",
     "tab_vulns": "Vulnerabilities",
     "tab_reports": "Reports",
-    "criticalCount": "{{count}} Critical", "resolved": "Đã xử lý", "openOnTarget": "{{count}} lỗ hổng đang mở", "scanningPct": "Đang quét {{pct}}%"
+    "criticalCount": "{{count}} Critical", "resolved": "Đã xử lý", "openOnTarget": "{{count}} lỗ hổng đang mở", "scanningPct": "Scan #{{id}} đang chạy {{pct}}%"
   },
   "projectStatus": { "Active": "Đang hoạt động", "Archived": "Lưu trữ" },
   "targets": {
     "pageSub": "Khai báo website thuộc project {{project}} và phạm vi được phép kiểm thử.",
     "isAuthorizedLong": "Tôi xác nhận target này do nhóm sở hữu hoặc đã được chủ sở hữu ủy quyền kiểm thử bằng văn bản, và chỉ quét trong phạm vi ở trên.",
     "disableTarget": "Ngừng sử dụng target", "enableTarget": "Dùng lại target",
-    "afterSave": "Trạng thái sau khi lưu", "afterSaveOk": "Sửa URL hoặc phạm vi sau này sẽ đưa target về \"Chưa xác nhận\" cho đến khi xác nhận lại.", "afterSaveWarn": "Chưa tick xác nhận ủy quyền thì target không chọn được khi tạo scan.",
+    "afterSave": "Trạng thái sau khi lưu", "afterSaveOk": "Sửa URL, path được phép hoặc excluded paths sau này sẽ đưa target về \"Chưa xác nhận\" cho đến khi xác nhận lại.", "afterSaveWarn": "Chưa tick xác nhận ủy quyền thì target không chọn được khi tạo scan.",
     "safetyTitle": "Giới hạn an toàn", "safety1": "Một host cho mỗi target, không hỗ trợ wildcard domain.", "safety2": "Không quét IP public ngoài danh sách lab.", "safety3": "Không khai thác, không brute force, không gửi payload hàng loạt.",
     "addHint": "Chỉ target <b>Scope confirmed</b> mới chọn được khi tạo scan.", "confirmedBy": "{{env}} · thêm {{date}}", "unconfirmedHint": "Chưa xác nhận ủy quyền kiểm thử · chưa chọn được khi tạo scan", "openCount": "{{count}} lỗ hổng mở", "disabledTag": "Đã ngừng",
     "new": "Thêm target", "edit": "Sửa target", "name": "Tên", "baseUrl": "Base URL", "environment": "Môi trường", "scopeMode": "Phạm vi",
@@ -76,10 +76,11 @@
     "isAuthorizedHint": "Scan chỉ được tạo khi target được bật và đã xác nhận ủy quyền.",
     "enabled": "Đang bật", "disabled": "Đã tắt", "authorized": "Đã xác nhận ủy quyền", "notAuthorized": "Chưa xác nhận ủy quyền",
     "startScan": "Quét", "empty": "Chưa có target nào.", "manageInProject": "Thêm, sửa và quét target trong trang chi tiết project.",
-    "scopeConfirmed": "Scope đã xác nhận", "confirmScope": "Xác nhận scope", "deleteTitle": "Xoá target?", "deleteBody": "Target \"{{name}}\" sẽ bị tắt và xoá (xoá mềm). Lịch sử scan vẫn được giữ.", "sectionInfo": "Thông tin target", "sectionScope": "Phạm vi quét", "sectionAuth": "Trạng thái & ủy quyền", "safetyNote": "Giới hạn an toàn: chỉ một host, không wildcard, không khai thác hay brute force.", "scopeResetNote": "Bạn vừa đổi URL hoặc phạm vi, nên xác nhận ủy quyền đã được bỏ. Hãy tick lại nếu vẫn được ủy quyền.", "save": "Lưu target"
+    "scopeConfirmed": "Scope đã xác nhận", "confirmScope": "Xác nhận scope", "deleteTitle": "Xoá target?", "deleteBody": "Target \"{{name}}\" sẽ bị tắt và xoá (xoá mềm). Lịch sử scan vẫn được giữ.", "sectionInfo": "Thông tin target", "sectionScope": "Phạm vi kiểm thử", "sectionAuth": "Xác nhận ủy quyền", "safetyNote": "Giới hạn an toàn: chỉ một host, không wildcard, không khai thác hay brute force.", "scopeResetNote": "Bạn vừa đổi URL hoặc phạm vi, nên xác nhận ủy quyền đã được bỏ. Hãy tick lại nếu vẫn được ủy quyền.", "save": "Lưu target", "allowedPaths": "Path được phép", "excludedPaths": "Excluded paths", "excludedHint": "Scanner không bao giờ gửi request tới các path này.", "addPathPh": "+ thêm path, Enter để thêm", "removePath": "Xoá path {{path}}", "pathError": "Path phải bắt đầu bằng /, thuộc host ở Base URL, không có ?, # hay khoảng trắng; * chỉ ở cuối.", "notes": "Ghi chú", "recordedBy": "Ghi nhận: {{name}} · {{date}} · lưu vào audit log", "unconfirmedWarn": "Chưa xác nhận: target sẽ lưu ở trạng thái \"Chưa xác nhận\" và không chọn được khi tạo scan.", "allow": "Cho phép", "exclude": "Loại trừ", "confirmedByName": "{{env}} · xác nhận bởi {{name}}, {{date}}"
   },
   "scopeMode": { "SameHostPathPrefix": "Cùng host + đường dẫn con", "ExactUrl": "Chỉ đúng URL", "hint_SameHostPathPrefix": "Chỉ các URL cùng host và nằm dưới đường dẫn gốc.", "hint_ExactUrl": "Chỉ đúng URL gốc, không đi theo link." },
   "scans": {
+    "listSubtitle": "Lịch sử quét các target đã được ủy quyền trong project bạn được xem.", "tab_all": "Tất cả", "tab_active": "Đang chạy & chờ", "tab_done": "Hoàn tất", "tab_failed": "Lỗi", "tab_cancelled": "Đã huỷ", "colScan": "Scan", "colProjectTarget": "Project · target", "colStarted": "Bắt đầu", "colActions": "Hành động", "doneUrls": "Hoàn tất · {{count}} URL", "waitingWorker": "Chờ worker rảnh", "cancelledPartial": "Đã huỷ · kết quả chưa đầy đủ", "newCount": "+{{count}} mới", "provisional": "tạm", "minutes": "{{min}} phút", "actCancel": "Huỷ", "actFollow": "Theo dõi", "actResults": "Xem kết quả", "actRetry": "Chạy lại", "actView": "Xem", "noneInFilter": "Không có scan nào khớp bộ lọc.", "showAll": "Xem tất cả", "emptyTitle": "Chưa có scan nào", "emptyBody": "Chỉ quét được target đã bật và đã xác nhận ủy quyền. Tạo target trong project trước nếu chưa có.", "openProjects": "Mở Projects",
     "titleOn": "Scan trên {{target}}", "startedAt": "bắt đầu {{time}}", "createdAt": "tạo {{time}}", "elapsed": "đã chạy {{min}} phút", "phaseOf": "Phase {{n}}/3 · {{phase}}",
     "phaseDesc_crawl": "tìm URL & form", "phaseDesc_detect": "chạy check", "phaseDesc_analyze": "đối chiếu", "findingsOfScan": "Findings của scan này", "openInVulns": "Mở trong Vulnerabilities", "autoRefresh": "tự cập nhật",
     "target": "Target", "progress": "Tiến độ", "findings": "Findings", "urls": "URL", "requests": "Request", "cancel": "Huỷ scan",

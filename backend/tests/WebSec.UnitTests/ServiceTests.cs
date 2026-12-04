@@ -129,6 +129,39 @@ public class ServiceTests
 
         var staging = await service.GetAllAsync(new Shared.Params.ProjectSearchParam { Environment = TargetEnvironment.Staging }, default);
         Assert.Equal("B-high", Assert.Single(staging.Items).Name);
+
+        db.Users.Add(new User { Id = UserId, UserName = "u", Email = "u@x.test", FullName = "Owner Name" });
+        await db.SaveChangesAsync();
+        var detail = await service.GetByIdAsync(high.Id, default);
+        Assert.Equal(("Owner Name", 10, 1), (detail.OwnerName, detail.RiskScore, detail.TargetCount));
+    }
+
+    [Fact]
+    public async Task TargetSave_NormalizesPaths_AndRecordsWhoConfirmedScope()
+    {
+        var db = NewDb();
+        var project = new Project { Id = Guid.NewGuid(), Code = "P", Name = "P", OwnerId = UserId };
+        db.Projects.Add(project);
+        db.Users.Add(new User { Id = UserId, UserName = "u", Email = "u@x.test", FullName = "Tester" });
+        await db.SaveChangesAsync();
+        var service = new Infrastructure.Services.TargetService(db, new FakeUser(UserId, Roles.SecurityAnalyst));
+        var create = new CreateTargetRequest { ProjectId = project.Id, Name = "T", BaseUrl = "http://lab.test/", IsEnabled = true, ExcludedPaths = [" /admin "] };
+
+        var t = await service.CreateAsync(create, default);
+        Assert.Equal(["/"], t.AllowedPaths); // empty = whole host
+        Assert.Equal(["/admin"], t.ExcludedPaths);
+        Assert.Null(t.AuthorizedByName);
+
+        var update = new UpdateTargetRequest { Id = t.Id, ProjectId = project.Id, Name = "T", BaseUrl = "http://lab.test/", IsEnabled = true, IsAuthorized = true, AllowedPaths = ["/api/*"] };
+        t = await service.UpdateAsync(update, default);
+        Assert.Equal(("Tester", true), (t.AuthorizedByName, t.AuthorizedAt is not null));
+
+        update.IsAuthorized = false;
+        t = await service.UpdateAsync(update, default);
+        Assert.Equal((null, null), (t.AuthorizedByName, t.AuthorizedAt));
+
+        update.AllowedPaths = ["https://other.test/"];
+        await Assert.ThrowsAsync<Shared.Errors.AppException>(() => service.UpdateAsync(update, default));
     }
 
     [Fact]

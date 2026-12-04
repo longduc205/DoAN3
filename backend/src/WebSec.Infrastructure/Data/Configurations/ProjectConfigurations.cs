@@ -24,6 +24,10 @@ public class TargetConfiguration : IEntityTypeConfiguration<Target>
     {
         b.Property(x => x.Name).HasMaxLength(200).IsRequired();
         b.Property(x => x.BaseUrl).HasMaxLength(2048).IsRequired();
+        // Existing rows get "/" (whole host), the same scope they had before paths existed.
+        b.Property(x => x.AllowedPaths).HasDefaultValueSql("ARRAY['/']::text[]");
+        b.Property(x => x.ExcludedPaths).HasDefaultValueSql("ARRAY[]::text[]");
+        b.Property(x => x.Notes).HasMaxLength(2000);
         b.HasIndex(x => x.ProjectId);
         b.HasIndex(x => x.BaseUrl);
         // Restrict: soft delete only; never cascade-erase scan history.

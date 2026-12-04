@@ -4,7 +4,8 @@ using WebSec.Shared.Enums;
 namespace WebSec.Infrastructure.Scanning.Abstractions;
 
 /// <summary>Immutable, already-validated scan input handed to an engine. Engines never pick their own targets.</summary>
-public sealed record ScanRequest(Guid ScanId, Guid TargetId, Uri BaseUri, ScopeMode ScopeMode, ScanType ScanType);
+public sealed record ScanRequest(Guid ScanId, Guid TargetId, Uri BaseUri, ScopeMode ScopeMode, ScanType ScanType,
+    IReadOnlyList<string> AllowedPaths, IReadOnlyList<string> ExcludedPaths);
 
 public sealed record DiscoveredUrl(string Url, string HttpMethod, int? StatusCode, string? ContentType, bool IsInScope);
 

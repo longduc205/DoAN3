@@ -4,6 +4,7 @@ using WebSec.Infrastructure.Data;
 using WebSec.Infrastructure.Interfaces;
 using WebSec.Infrastructure.Security;
 using WebSec.Infrastructure.Mapping;
+using WebSec.Infrastructure.Scanning;
 using WebSec.Infrastructure.Vulnerabilities;
 using WebSec.Shared.DTOs;
 using WebSec.Shared.Entities;
@@ -24,8 +25,6 @@ public class ProjectService(AppDbContext db, ICurrentUser currentUser, IAuditLog
         ["createdDate"] = p => p.CreatedDate,
         ["updatedDate"] = p => p.UpdatedDate ?? p.CreatedDate,
     };
-
-    private static readonly ScanStatus[] ActiveScanStatuses = [ScanStatus.Pending, ScanStatus.Queued, ScanStatus.Running, ScanStatus.Cancelling];
 
     public async Task<PagedResult<ProjectModel>> GetAllAsync(ProjectSearchParam param, CancellationToken ct)
     {
@@ -71,7 +70,7 @@ public class ProjectService(AppDbContext db, ICurrentUser currentUser, IAuditLog
             })
             .ToDictionaryAsync(x => x.ProjectId, ct);
 
-        var scanningTargets = (await db.Scans.Where(s => ids.Contains(s.ProjectId) && ActiveScanStatuses.Contains(s.Status))
+        var scanningTargets = (await db.Scans.Where(s => ids.Contains(s.ProjectId) && ScanStateMachine.ActiveStatuses.Contains(s.Status))
             .Select(s => new { s.ProjectId, s.TargetId }).Distinct().ToListAsync(ct));
         var scanning = scanningTargets.Select(s => s.ProjectId).ToHashSet();
         var scanningTargetIds = scanningTargets.Select(s => s.TargetId).ToHashSet();
@@ -113,7 +112,13 @@ public class ProjectService(AppDbContext db, ICurrentUser currentUser, IAuditLog
         }
     }
 
-    public async Task<ProjectModel> GetByIdAsync(Guid id, CancellationToken ct) => (await FindAsync(id, ct)).ToModel();
+    public async Task<ProjectModel> GetByIdAsync(Guid id, CancellationToken ct)
+    {
+        var model = (await FindAsync(id, ct)).ToModel();
+        model.OwnerName = await db.Users.IgnoreQueryFilters().Where(u => u.Id == model.OwnerId).Select(u => u.FullName).FirstOrDefaultAsync(ct);
+        await FillSummaryAsync([model], ct); // server-side counts and risk, not capped by a client page
+        return model;
+    }
 
     public async Task<ProjectModel> CreateAsync(CreateProjectRequest request, CancellationToken ct)
     {

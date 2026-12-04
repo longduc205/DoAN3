@@ -114,6 +114,12 @@ public class ApiFlowTests(ApiFixture api)
         Assert.NotEmpty(findings.Data!);
         Assert.Equal(progress.Data.TotalFindings, findings.Data!.Count);
         Assert.All(findings.Data!, f => Assert.NotNull(f.VulnerabilityId)); // synced into vulnerabilities
+
+        // The list's join for "+N new" and the active filter run as SQL here.
+        var (_, list) = await admin.PostAsync<List<ScanModel>>("/api/scans/get-all", new { targetId, isActive = false });
+        var listed = Assert.Single(list.Data!);
+        Assert.Equal(findings.Data!.Count, listed.NewFindingCount);
+        Assert.False(string.IsNullOrEmpty(listed.ProjectName));
     }
 
     [Fact]
@@ -130,6 +136,25 @@ public class ApiFlowTests(ApiFixture api)
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         Assert.False(await db.Scans.IgnoreQueryFilters().AnyAsync(s => s.TargetId == targetId));
         Assert.False(await db.ScanJobs.AnyAsync(j => db.Scans.IgnoreQueryFilters().Any(s => s.Id == j.ScanId && s.TargetId == targetId)));
+    }
+
+    [Fact]
+    public async Task Target_paths_round_trip_and_off_host_paths_are_rejected()
+    {
+        var admin = await api.AdminAsync();
+        var (_, project) = await admin.PostAsync<ProjectModel>("/api/projects/create", new { code = NewCode(), name = "IT paths" });
+        var body = new { projectId = project.Data!.Id, name = "p", baseUrl = "http://127.0.0.1:9/", isEnabled = true, isAuthorized = true,
+            allowedPaths = new[] { "/api/*", "/" }, excludedPaths = new[] { "/admin" }, notes = "demo user only" };
+
+        var (_, created) = await admin.PostAsync<TargetModel>("/api/targets/create", body);
+        var (_, read) = await admin.PostAsync<TargetModel>("/api/targets/get-by-id", new { id = created.Data!.Id });
+        Assert.Equal(["/api/*", "/"], read.Data!.AllowedPaths); // text[] keeps order
+        Assert.Equal(["/admin"], read.Data.ExcludedPaths);
+        Assert.Equal(("demo user only", "Dev Admin"), (read.Data.Notes, read.Data.AuthorizedByName));
+
+        var (bad, err) = await admin.PostAsync<TargetModel>("/api/targets/create", body with { excludedPaths = new[] { "https://evil.test/" } });
+        Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+        Assert.Equal(ErrorCodes.ValidationError, err.Code);
     }
 
     private static string NewCode() => $"IT-{Guid.NewGuid():N}"[..11];

@@ -10,6 +10,7 @@ namespace WebSec.Infrastructure.Mapping;
 public static partial class AppMapper
 {
     // Summary counts are filled by ProjectService.GetAllAsync.
+    [MapperIgnoreTarget(nameof(ProjectModel.OwnerName))]
     [MapperIgnoreTarget(nameof(ProjectModel.TargetCount))]
     [MapperIgnoreTarget(nameof(ProjectModel.UnauthorizedTargetCount))]
     [MapperIgnoreTarget(nameof(ProjectModel.FindingCount))]
@@ -21,10 +22,14 @@ public static partial class AppMapper
     public static partial ProjectModel ToModel(this Project entity);
 
     [MapperIgnoreSource(nameof(Target.Project))]
+    [MapperIgnoreSource(nameof(Target.AuthorizedById))]
+    [MapperIgnoreTarget(nameof(TargetModel.AuthorizedByName))]
     public static partial TargetModel ToModel(this Target entity);
 
     // TargetName / TargetBaseUrl are flattened from Scan.Target by Mapperly's naming convention.
     [MapperIgnoreSource(nameof(Scan.RequestedBy))]
+    [MapperIgnoreTarget(nameof(ScanModel.ProjectName))]
+    [MapperIgnoreTarget(nameof(ScanModel.NewFindingCount))]
     public static partial ScanModel ToModel(this Scan entity);
 
     [MapperIgnoreSource(nameof(ScanFinding.Fingerprint))]
@@ -36,6 +41,10 @@ public static partial class AppMapper
     [MapperIgnoreTarget(nameof(Target.Id))]
     [MapperIgnoreTarget(nameof(Target.Project))]
     [MapperIgnoreTarget(nameof(Target.LastScanAt))]
+    [MapperIgnoreTarget(nameof(Target.AuthorizedById))]
+    [MapperIgnoreTarget(nameof(Target.AuthorizedAt))]
+    [MapperIgnoreTarget(nameof(Target.AllowedPaths))]
+    [MapperIgnoreTarget(nameof(Target.ExcludedPaths))]
     [MapperIgnoreTarget(nameof(Target.IsDeleted))]
     [MapperIgnoreTarget(nameof(Target.Deletable))]
     [MapperIgnoreTarget(nameof(Target.IsActive))]

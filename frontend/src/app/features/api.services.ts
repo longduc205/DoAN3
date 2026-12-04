@@ -10,7 +10,7 @@ import {
 export interface ProjectInput { code: string; name: string; description: string | null; status?: ProjectStatus }
 export interface TargetInput {
   projectId: string; name: string; baseUrl: string; environment: TargetEnvironment; scopeMode: ScopeMode;
-  isEnabled: boolean; isAuthorized: boolean;
+  isEnabled: boolean; isAuthorized: boolean; allowedPaths: string[]; excludedPaths: string[]; notes: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -36,7 +36,7 @@ export class TargetsApi extends BaseApiService {
 @Injectable({ providedIn: 'root' })
 export class ScansApi extends BaseApiService {
   protected readonly resource = 'scans';
-  getAll(p: BaseSearchParam & { projectId?: string; status?: ScanStatus }): Observable<PaginatedResponse<Scan[]>> { return this.post('get-all', p); }
+  getAll(p: BaseSearchParam & { projectId?: string; targetId?: string; status?: ScanStatus; isActive?: boolean }): Observable<PaginatedResponse<Scan[]>> { return this.post('get-all', p); }
   getById(id: string): Observable<ApiResponse<Scan>> { return this.post('get-by-id', { id }); }
   create(targetId: string): Observable<ApiResponse<Scan>> { return this.post('create', { targetId, scanType: 'Mock' }); }
   getProgress(id: string): Observable<ApiResponse<ScanProgress>> { return this.post('get-progress', { id }); }

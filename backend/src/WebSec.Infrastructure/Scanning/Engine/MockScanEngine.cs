@@ -18,15 +18,21 @@ public class MockScanEngine(TimeSpan? stepDelay = null) : IScanEngine
         await reporter.ReportProgressAsync(10, ct);
         await Task.Delay(_delay, ct);
 
-        var urls = request.ScopeMode == ScopeMode.ExactUrl
-            ? [new DiscoveredUrl(root + "/", "GET", 200, "text/html", true)]
-            : new List<DiscoveredUrl>
-            {
-                new(root + "/", "GET", 200, "text/html", true),
-                new(root + "/login", "GET", 200, "text/html", true),
-                new(root + "/search?q=", "GET", 200, "text/html", true),
-            };
+        string[] candidates = request.ScopeMode == ScopeMode.ExactUrl ? [root + "/"] : [root + "/", root + "/login", root + "/search?q="];
+        // Excluded paths are never "requested", so they are not reported at all; paths outside AllowedPaths are listed as out of scope.
+        var urls = candidates
+            .Select(u => (Url: u, Path: new Uri(u).AbsolutePath))
+            .Where(u => PathScope.IsAllowed(u.Path, ["/"], request.ExcludedPaths))
+            .Select(u => PathScope.IsAllowed(u.Path, request.AllowedPaths, request.ExcludedPaths)
+                ? new DiscoveredUrl(u.Url, "GET", 200, "text/html", true)
+                : new DiscoveredUrl(u.Url, "GET", null, null, false))
+            .ToList();
         await reporter.ReportUrlsAsync(urls, ct);
+        if (!urls.Any(u => u.IsInScope && u.Url == root + "/"))
+        {
+            await reporter.ReportProgressAsync(100, ct); // the sample findings all sit on the base URL
+            return;
+        }
         await reporter.ReportProgressAsync(40, ct);
         await Task.Delay(_delay, ct);
 

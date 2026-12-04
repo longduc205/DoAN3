@@ -26,6 +26,8 @@ public sealed class ProjectModel
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
     public Guid OwnerId { get; set; }
+    /// <summary>Only filled by get-by-id.</summary>
+    public string? OwnerName { get; set; }
     public ProjectStatus Status { get; set; }
     public DateTimeOffset CreatedDate { get; set; }
     public DateTimeOffset? UpdatedDate { get; set; }
@@ -58,6 +60,11 @@ public sealed class TargetModel
     public ScopeMode ScopeMode { get; set; }
     public bool IsEnabled { get; set; }
     public bool IsAuthorized { get; set; }
+    public List<string> AllowedPaths { get; set; } = [];
+    public List<string> ExcludedPaths { get; set; } = [];
+    public string? Notes { get; set; }
+    public DateTimeOffset? AuthorizedAt { get; set; }
+    public string? AuthorizedByName { get; set; }
     public DateTimeOffset? LastScanAt { get; set; }
     public DateTimeOffset CreatedDate { get; set; }
 }
@@ -80,6 +87,10 @@ public sealed class ScanModel
     public int TotalRequests { get; set; }
     public int TotalFindings { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
+    // Only filled by the list endpoint.
+    public string ProjectName { get; set; } = string.Empty;
+    /// <summary>Findings whose vulnerability was first seen by this scan.</summary>
+    public int NewFindingCount { get; set; }
 }
 
 public sealed class ScanProgressModel

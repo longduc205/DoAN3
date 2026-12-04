@@ -17,15 +17,38 @@ namespace WebSec.Infrastructure.Services;
 
 public class ScanService(AppDbContext db, ICurrentUser currentUser, ITargetScopeValidator scopeValidator, IAuditLogger? audit = null) : IScanService
 {
-    public Task<PagedResult<ScanModel>> GetAllAsync(ScanSearchParam param, CancellationToken ct)
+    public async Task<PagedResult<ScanModel>> GetAllAsync(ScanSearchParam param, CancellationToken ct)
     {
         param.Normalize();
         var query = AccessibleScans();
         if (param.ProjectId is { } projectId) query = query.Where(s => s.ProjectId == projectId);
         if (param.TargetId is { } targetId) query = query.Where(s => s.TargetId == targetId);
         if (param.Status is { } status) query = query.Where(s => s.Status == status);
+        if (param.IsActive is { } active)
+        {
+            var activeStatuses = ScanStateMachine.ActiveStatuses;
+            query = query.Where(s => activeStatuses.Contains(s.Status) == active);
+        }
         query = param.SortDirection == SortDirection.Asc ? query.OrderBy(s => s.CreatedAt) : query.OrderByDescending(s => s.CreatedAt);
-        return query.ToPagedAsync(param, AppMapper.ToModel, ct);
+        var page = await query.ToPagedAsync(param, AppMapper.ToModel, ct);
+        if (page.Items.Count == 0) return page;
+
+        // One query each for the page (no N+1).
+        var projectIds = page.Items.Select(s => s.ProjectId).Distinct().ToList();
+        var projectNames = await db.Projects.IgnoreQueryFilters().Where(p => projectIds.Contains(p.Id)).ToDictionaryAsync(p => p.Id, p => p.Name, ct);
+        var scanIds = page.Items.Select(s => s.Id).ToList();
+        var newCounts = await db.ScanFindings.Where(f => scanIds.Contains(f.ScanId))
+            .Join(db.Vulnerabilities.IgnoreQueryFilters(), f => f.VulnerabilityId, v => (Guid?)v.Id, (f, v) => new { f.ScanId, IsNew = v.FirstDetectedAt == f.DetectedAt })
+            .Where(x => x.IsNew)
+            .GroupBy(x => x.ScanId)
+            .Select(g => new { ScanId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.ScanId, x => x.Count, ct);
+        foreach (var scan in page.Items)
+        {
+            scan.ProjectName = projectNames.GetValueOrDefault(scan.ProjectId, string.Empty);
+            scan.NewFindingCount = newCounts.GetValueOrDefault(scan.Id);
+        }
+        return page;
     }
 
     public async Task<ScanModel> GetByIdAsync(Guid id, CancellationToken ct) => (await FindAsync(id, ct)).ToModel();

@@ -38,7 +38,7 @@ erDiagram
 | `permissions` | `code` unique, e.g. `Project.View`, `Scan.Create`, `AI.Ask` |
 | `user_roles`, `role_permissions` | composite PK join tables |
 | `projects` | `code` unique among non-deleted rows (`is_deleted = false` filtered index); `owner_id` → users |
-| `targets` | `base_url`, `environment`, `scope_mode`, `is_enabled`, **`is_authorized`** (explicit user confirmation), `last_scan_at` |
+| `targets` | `base_url`, `environment`, `scope_mode`, `is_enabled`, **`is_authorized`** (explicit user confirmation), `authorized_by_id` / `authorized_at` (who confirmed the current scope), `allowed_paths` / `excluded_paths` (`text[]`, prefixes; excluded wins, the scanner never requests them), `notes`, `last_scan_at` |
 | `scans` | lifecycle `status`, `progress_percent`, counters, safe error fields. History table: no soft delete |
 | `scan_jobs` | persistent queue: `status`, `attempt_count`, `available_at`, `locked_at`, `locked_by`, `last_error_safe` |
 | `scan_urls` | discovered URLs with `is_in_scope` |

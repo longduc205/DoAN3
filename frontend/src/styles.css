@@ -62,7 +62,7 @@
     box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.1), 0 10px 26px -8px rgb(10 12 20 / 0.18);
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 h-9 px-4 rounded-xl text-sm font-medium
+    @apply inline-flex items-center justify-center gap-2 h-9 px-4 rounded-xl text-sm font-medium whitespace-nowrap
       border border-line bg-white/85 text-ink hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer;
   }
   /* Modifiers: use together with .btn (class="btn btn-primary"). */

@@ -42,7 +42,8 @@ public class ScanProcessor(AppDbContext db, ITargetScopeValidator scopeValidator
         await db.SaveChangesAsync(stoppingToken);
         logger.LogInformation("Scan {ScanId} Queued -> Running", scan.Id);
 
-        var request = new ScanRequest(scan.Id, scan.TargetId, new Uri(scan.Target.BaseUrl), scan.Target.ScopeMode, scan.ScanType);
+        var request = new ScanRequest(scan.Id, scan.TargetId, new Uri(scan.Target.BaseUrl), scan.Target.ScopeMode, scan.ScanType,
+            scan.Target.AllowedPaths, scan.Target.ExcludedPaths);
         try
         {
             await engine.RunAsync(request, new Reporter(db, scan), stoppingToken);

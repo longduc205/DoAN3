@@ -61,6 +61,30 @@ describe('TargetFormPage (new target)', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
+  it('adds and removes path chips, rejects off-host paths, and sends the paths', () => {
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const add = (selector: string, value: string) => {
+      type(selector, value);
+      el.querySelector(selector)!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      fixture.detectChanges();
+    };
+    add('#t-allowedPaths', '/api/*');
+    add('#t-excludedPaths', '/admin');
+    add('#t-excludedPaths', 'https://evil.test/');
+    expect(el.querySelector('#t-excludedPaths')!.getAttribute('aria-invalid')).toBe('true');
+    type('#t-excludedPaths', '');
+    add('#t-excludedPaths', '/logout');
+    el.querySelector<HTMLButtonElement>('button[aria-label="targets.removePath"]')!.click(); // removes the first chip: "/"
+    fixture.detectChanges();
+
+    type('#t-url', 'http://shop.lab.local');
+    el.querySelector('#t-url')!.dispatchEvent(new Event('blur')); // name defaults to the host
+    submit();
+    const req = http.expectOne('/api/targets/create');
+    expect(req.request.body).toMatchObject({ name: 'shop.lab.local', allowedPaths: ['/api/*'], excludedPaths: ['/admin', '/logout'] });
+    req.flush({ success: true, data: { id: 't1' } });
+  });
+
   it('goes back to the project after a successful save', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     type('#t-name', 'Lab');

@@ -26,7 +26,7 @@ const SEV_CLASS: Record<Severity, string> = {
   Low: 'bg-sev-low-bg text-sev-low', Info: 'bg-sev-info-bg text-sev-info',
 };
 // shortcut: phases are derived from progress % (mock engine reports 10/40/75/100); add a real phase field with a real engine.
-const PHASES = [{ key: 'crawl', end: 40 }, { key: 'detect', end: 100 }, { key: 'analyze', end: 101 }] as const;
+export const PHASES = [{ key: 'crawl', end: 40 }, { key: 'detect', end: 100 }, { key: 'analyze', end: 101 }] as const;
 
 @Component({
   selector: 'app-scan-detail',

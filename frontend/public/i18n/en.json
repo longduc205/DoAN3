@@ -41,7 +41,7 @@
   },
   "projects": {
     "targetTotal": "{{count}} targets",
-    "runScan": "Run scan", "riskShort": "risk", "riskAria": "Risk score {{score}} of 100", "activityScan": "Scan on {{target}}: {{status}}", "archivedHint": "Archived: read-only, no new scans.",
+    "runScan": "Run scan", "riskShort": "risk", "riskAria": "Risk score {{score}} of 100", "activityScan": "on {{target}}: {{status}}", "owner": "Owner", "archivedHint": "Archived: read-only, no new scans.",
     "new": "New project", "edit": "Edit project", "code": "Code", "name": "Name", "description": "Description", "empty": "No projects yet. Create your first one.",
     "subtitle": "{{count}} projects", "needScope": "{{count}} targets awaiting scope confirmation",
     "tabAll": "All", "tabActive": "Active", "tabArchived": "Archived",
@@ -60,14 +60,14 @@
     "createdOn": "created {{date}}", "recentActivity": "Recent activity", "lastScanLabel": "Last scan", "tab_overview": "Overview", "tab_targets": "Targets", "tab_scans": "Scans", "deleteTitle": "Delete project?", "deleteBody": "Project \"{{name}}\" will be deleted (soft delete). Scan history is kept.",
     "tab_vulns": "Vulnerabilities",
     "tab_reports": "Reports",
-    "criticalCount": "{{count}} Critical", "resolved": "Resolved", "openOnTarget": "{{count}} open vulnerabilities", "scanningPct": "Scanning {{pct}}%"
+    "criticalCount": "{{count}} Critical", "resolved": "Resolved", "openOnTarget": "{{count}} open vulnerabilities", "scanningPct": "Scan #{{id}} running {{pct}}%"
   },
   "projectStatus": { "Active": "Active", "Archived": "Archived" },
   "targets": {
     "pageSub": "Register a website of project {{project}} and the scope you may test.",
     "isAuthorizedLong": "I confirm this target is owned by our team or its owner has authorized testing in writing, and it will only be scanned within the scope above.",
     "disableTarget": "Stop using target", "enableTarget": "Use target again",
-    "afterSave": "Status after saving", "afterSaveOk": "Changing the URL or scope later moves the target back to \"Not confirmed\" until it is confirmed again.", "afterSaveWarn": "Without the authorization tick the target cannot be picked for a scan.",
+    "afterSave": "Status after saving", "afterSaveOk": "Changing the URL, allowed or excluded paths later moves the target back to \"Not confirmed\" until it is confirmed again.", "afterSaveWarn": "Without the authorization tick the target cannot be picked for a scan.",
     "safetyTitle": "Safety limits", "safety1": "One host per target, no wildcard domains.", "safety2": "No scanning of public IPs outside the lab list.", "safety3": "No exploitation, no brute force, no payload flooding.",
     "addHint": "Only <b>Scope confirmed</b> targets can be picked for a scan.", "confirmedBy": "{{env}} · added {{date}}", "unconfirmedHint": "Testing authorization not confirmed · cannot be picked for a scan", "openCount": "{{count}} open vulnerabilities", "disabledTag": "Stopped",
     "new": "Add target", "edit": "Edit target", "name": "Name", "baseUrl": "Base URL", "environment": "Environment", "scopeMode": "Scope",
@@ -76,10 +76,11 @@
     "isAuthorizedHint": "Scans can only be created when the target is enabled and authorization is confirmed.",
     "enabled": "Enabled", "disabled": "Disabled", "authorized": "Authorization confirmed", "notAuthorized": "Authorization not confirmed",
     "startScan": "Scan", "empty": "No targets yet.", "manageInProject": "Add, edit and scan targets from the project detail page.",
-    "scopeConfirmed": "Scope confirmed", "confirmScope": "Confirm scope", "deleteTitle": "Delete target?", "deleteBody": "Target \"{{name}}\" will be disabled and deleted (soft delete). Scan history is kept.", "sectionInfo": "Target info", "sectionScope": "Scan scope", "sectionAuth": "Status & authorization", "safetyNote": "Safety limits: one host only, no wildcards, no exploitation or brute force.", "scopeResetNote": "You changed the URL or scope, so authorization was cleared. Tick it again if you are still authorized.", "save": "Save target"
+    "scopeConfirmed": "Scope confirmed", "confirmScope": "Confirm scope", "deleteTitle": "Delete target?", "deleteBody": "Target \"{{name}}\" will be disabled and deleted (soft delete). Scan history is kept.", "sectionInfo": "Target info", "sectionScope": "Test scope", "sectionAuth": "Authorization", "safetyNote": "Safety limits: one host only, no wildcards, no exploitation or brute force.", "scopeResetNote": "You changed the URL or scope, so authorization was cleared. Tick it again if you are still authorized.", "save": "Save target", "allowedPaths": "Allowed paths", "excludedPaths": "Excluded paths", "excludedHint": "The scanner never sends requests to these paths.", "addPathPh": "+ add path, press Enter", "removePath": "Remove path {{path}}", "pathError": "A path must start with /, stay on the Base URL host and have no ?, # or spaces; * only at the end.", "notes": "Notes", "recordedBy": "Recorded: {{name}} · {{date}} · kept in the audit log", "unconfirmedWarn": "Not confirmed: the target is saved as \"Not confirmed\" and cannot be picked for a scan.", "allow": "Allow", "exclude": "Exclude", "confirmedByName": "{{env}} · confirmed by {{name}}, {{date}}"
   },
   "scopeMode": { "SameHostPathPrefix": "Same host + sub-paths", "ExactUrl": "Exact URL only", "hint_SameHostPathPrefix": "Only URLs on the same host under the base path.", "hint_ExactUrl": "Only the exact base URL, no link following." },
   "scans": {
+    "listSubtitle": "Scan history of authorized targets in the projects you can see.", "tab_all": "All", "tab_active": "Running & queued", "tab_done": "Completed", "tab_failed": "Failed", "tab_cancelled": "Cancelled", "colScan": "Scan", "colProjectTarget": "Project · target", "colStarted": "Started", "colActions": "Actions", "doneUrls": "Completed · {{count}} URLs", "waitingWorker": "Waiting for a free worker", "cancelledPartial": "Cancelled · partial results", "newCount": "+{{count}} new", "provisional": "so far", "minutes": "{{min}} min", "actCancel": "Cancel", "actFollow": "Follow", "actResults": "View results", "actRetry": "Run again", "actView": "View", "noneInFilter": "No scans match these filters.", "showAll": "Show all", "emptyTitle": "No scans yet", "emptyBody": "Only enabled targets with confirmed authorization can be scanned. Add a target to a project first if you have none.", "openProjects": "Open Projects",
     "titleOn": "Scan on {{target}}", "startedAt": "started {{time}}", "createdAt": "created {{time}}", "elapsed": "ran {{min}} min", "phaseOf": "Phase {{n}}/3 · {{phase}}",
     "phaseDesc_crawl": "find URLs & forms", "phaseDesc_detect": "run checks", "phaseDesc_analyze": "correlate", "findingsOfScan": "Findings of this scan", "openInVulns": "Open in Vulnerabilities", "autoRefresh": "auto-refresh",
     "target": "Target", "progress": "Progress", "findings": "Findings", "urls": "URLs", "requests": "Requests", "cancel": "Cancel scan",

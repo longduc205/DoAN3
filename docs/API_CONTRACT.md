@@ -37,13 +37,13 @@ Search params (`BaseSearchParam`): `page` (default 1), `pageSize` (default 10, m
 | `POST /api/auth/logout` | `{}` | `true` (client drops token) | authenticated |
 | `POST /api/dashboard/get-summary` | `{}` | `{ projects, targets, scans, findings, findingsBySeverity, openVulnerabilities, openBySeverity, byStatus, reappeared, unassigned, riskScore }` | `Project.View` |
 | `POST /api/projects/get-all` | `ProjectSearchParam { status?, environment?, sortBy: code\|name\|createdDate\|updatedDate\|risk }` | `ProjectModel[]` + paging, each with `targetCount`, `unauthorizedTargetCount`, `findingCount`, `openVulnerabilityCount`, `riskScore`, `isScanning`, `lastScanAt`, `targets` (≤3 `{ id, name, isAuthorized, isScanning }`) | `Project.View` |
-| `POST /api/projects/get-by-id` | `{ id }` | `ProjectModel` | `Project.View` |
+| `POST /api/projects/get-by-id` | `{ id }` | `ProjectModel` with the same summary fields as get-all, plus `ownerName` | `Project.View` |
 | `POST /api/projects/create` | `{ code, name, description? }` | `ProjectModel` | `Project.Create` |
 | `POST /api/projects/update` | `{ id, code, name, description?, status }` | `ProjectModel` | `Project.Update` |
 | `POST /api/projects/delete` | `{ id }` | `true` (soft delete) | `Project.Update` |
 | `POST /api/targets/get-all` | `TargetSearchParam { projectId? }` | `TargetModel[]` + paging | `Project.View` |
 | `POST /api/targets/get-by-id` | `{ id }` | `TargetModel` | `Project.View` |
-| `POST /api/targets/create` | `{ projectId, name, baseUrl, environment, scopeMode, isEnabled, isAuthorized }` | `TargetModel` | `Project.Update` |
+| `POST /api/targets/create` | `{ projectId, name, baseUrl, environment, scopeMode, allowedPaths[], excludedPaths[], notes?, isEnabled, isAuthorized }`. Paths start with `/`, `*` only at the end, max 20; empty `allowedPaths` = `["/"]`. Confirming, or changing the scope while confirmed, records `authorizedAt` / `authorizedByName` | `TargetModel` | `Project.Update` |
 | `POST /api/targets/update` | create fields + `id` (project cannot change) | `TargetModel` | `Project.Update` |
 | `POST /api/targets/delete` | `{ id }` | `true` (soft delete + disable, scans kept) | `Project.Update` |
 | `POST /api/scans/get-all` | `ScanSearchParam { projectId?, targetId?, status? }` | `ScanModel[]` + paging | `Scan.View` |

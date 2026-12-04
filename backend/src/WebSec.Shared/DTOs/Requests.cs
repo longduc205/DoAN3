@@ -38,6 +38,10 @@ public class CreateTargetRequest
     public bool IsEnabled { get; set; }
     /// <summary>Must be set explicitly by the user: "I own or am authorized to test this target".</summary>
     public bool IsAuthorized { get; set; }
+    /// <summary>Empty means "/" (whole host). Validated and normalized by the service.</summary>
+    public List<string> AllowedPaths { get; set; } = [];
+    public List<string> ExcludedPaths { get; set; } = [];
+    [MaxLength(2000)] public string? Notes { get; set; }
 }
 
 public sealed class UpdateTargetRequest : CreateTargetRequest

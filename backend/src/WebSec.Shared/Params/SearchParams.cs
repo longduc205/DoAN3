@@ -40,6 +40,7 @@ public class ScanSearchParam : BaseSearchParam
 {
     public Guid? ProjectId { get; set; }
     public Guid? TargetId { get; set; }
+    /// <summary>IsActive (inherited) = true keeps only non-terminal scans, false only terminal ones.</summary>
     public ScanStatus? Status { get; set; }
 }
 
